@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staged_go=$(git diff --cached --name-only --diff-filter=ACM -- 'backend/*.go' 'backend/**/*.go' || true)
+staged_fe=$(git diff --cached --name-only --diff-filter=ACM -- 'frontend/src/*.ts' 'frontend/src/*.tsx' 'frontend/src/**/*.ts' 'frontend/src/**/*.tsx' 'frontend/src/**/*.css' || true)
+
+if [ -n "$staged_go" ]; then
+  echo "[pre-commit] Formatting and linting Go files..."
+  (
+    cd backend
+    gofmt -w .
+    if command -v golangci-lint >/dev/null 2>&1; then
+      golangci-lint run --fix ./...
+    else
+      go vet ./...
+    fi
+    go test -race ./...
+  )
+  # Re-stage any auto-fixed Go files
+  echo "$staged_go" | xargs git add
+fi
+
+if [ -n "$staged_fe" ]; then
+  echo "[pre-commit] Formatting and linting Frontend files..."
+  if [ -d "frontend/node_modules" ]; then
+    (
+      cd frontend
+      npm run lint:fix
+      npm run typecheck
+    )
+    echo "$staged_fe" | xargs git add
+  else
+    echo "[pre-commit] Warning: frontend/node_modules not installed; run 'cd frontend && npm install'" >&2
+    exit 1
+  fi
+fi

@@ -1,0 +1,25 @@
+# OS / Editors
+.DS_Store
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.prod.example
+*.local
+
+# Local media / DB data
+data/
+
+# Go
+backend/bin/
+backend/tmp/
+backend/data/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo

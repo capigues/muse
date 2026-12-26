@@ -1,0 +1,48 @@
+{
+  "project": "muse",
+  "environment": "production",
+  "description": "Mixtape sharing, audio streaming, and modular stream analytics",
+  "services": [
+    {
+      "name": "postgres",
+      "source": { "image": "postgres:17-alpine" },
+      "volumeMountPath": "/var/lib/postgresql/data",
+      "sleepApplication": false,
+      "variables": {
+        "PGDATA": "/var/lib/postgresql/data/pgdata",
+        "POSTGRES_USER": "muse",
+        "POSTGRES_DB": "muse"
+      }
+    },
+    {
+      "name": "backend",
+      "source": { "repo": "capigues/muse" },
+      "branch": "main",
+      "rootDirectory": "/backend",
+      "healthcheckPath": "/health",
+      "sleepApplication": true,
+      "numReplicas": 1,
+      "variables": {
+        "PORT": "8080",
+        "STORAGE_DRIVER": "s3",
+        "R2_REGION": "auto",
+        "DATABASE_URL": "postgres://${{postgres.POSTGRES_USER}}:${{postgres.POSTGRES_PASSWORD}}@postgres.railway.internal:5432/${{postgres.POSTGRES_DB}}?sslmode=disable"
+      }
+    },
+    {
+      "name": "frontend",
+      "source": { "repo": "capigues/muse" },
+      "branch": "main",
+      "rootDirectory": "/frontend",
+      "healthcheckPath": "/health",
+      "sleepApplication": true,
+      "numReplicas": 1,
+      "variables": {
+        "API_UPSTREAM": "http://backend.railway.internal:8080"
+      },
+      "domains": [
+        { "host": "muse.demos.example.com", "cloudflareProxied": false }
+      ]
+    }
+  ]
+}
