@@ -41,7 +41,7 @@
         "API_UPSTREAM": "http://backend.railway.internal:8080"
       },
       "domains": [
-        { "host": "muse.demos.example.com", "cloudflareProxied": false }
+        { "host": "muse.bycap.dev", "cloudflareProxied": false }
       ]
     }
   ]
